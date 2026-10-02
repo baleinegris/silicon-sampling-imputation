@@ -1,0 +1,43 @@
+---
+title: "Can Silicon Sampling Guide *in silico* Survey Design?"
+author: 
+  - Oscar Heath
+  - Rohan Alexander
+thanks: "Code and data are available at: [https://github.com/baleinegris/silicon-sampling-imputation](https://github.com/baleinegris/silicon-sampling-imputation)."
+date: today
+date-format: long
+abstract: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+format: pdf
+number-sections: true
+bibliography: references.bib
+---
+# Introduction
+
+Silicon Sampling, the use of Large Language Models (LLMs) to generate fully synthetic survey responses from a persona, has emerged as a promising tool for survey research. First pioneered by @argyleOutOneMany2023 in political science, the method has since been applied in a variety of other contexts, such as economic game theory [@hortonLargeLanguageModels2026] and psychology [@dillionCanAILanguage2023]. In a world where survey response rates continuously decline, and true random samples are increasingly difficult and expensive to obtain, silicon sampling represents a tempting avenue, allowing researchers to generate large amounts of survey data at a trivial monetary and time cost. 
+
+However, silicon sampling is not without its limitations. Many researchers have raised concerns as to the accuracy and robustness of synthetic survey responses. One well-known issue is that LLMs consistently generate data with lower variance than real survey data [@heathCorrectingModeCollapse2026; @bisbeeSyntheticReplacementsHuman2024; @kaiserSimulatingHumanOpinions2025]. This harms any downstream analysis, and can lead to overconfident conclusions. @chapalaMitigatingSocialDesirability2025 also notes that LLMs exhibit social desirability bias, with responses diverging from their human counterparts towards socially acceptable answers. A recent report by the Pew Research Center titled *Can AI Stand In for Human Survey-Takers? Not Really* found that LLM-generated synthetic responses differed by an average of 12% from human counterparts, and concludes with: "AI polling is not a replacement for rigorously surveying real humans" [@chapekisCanAIStand2026]. 
+
+Even as work in improving the accuracy of silicon sampling increases, it does not seem likely that synthetic data will be able to fully replace human survey data in the near future: for results to have credibility, they will still need to be backed by real survey data. However, this does not mean that silicon sampling is without value. In this paper, we explore the use of silicon sampling as a method to guide survey design, rather than as a full replacement for human data. We specifically evaluate whether synthetic survey data can be used to determine the relative informativeness of survey questions, and whether this information can be used to improve survey design.
+
+# Background {#sec-background}
+
+# Methods {#sec-methods}
+
+## Data
+
+
+
+# Results {#sec-results}
+
+# Discussion {#sec-discussion}
+
+# Conclusion {#sec-conclusion}
+
+# References {-}
+::: {#refs}
+:::
+
+\newpage
+
+\appendix
+# Appendix {#sec-appendix}
