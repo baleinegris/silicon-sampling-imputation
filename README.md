@@ -1,5 +1,5 @@
-# Silicon Sampling Imputation 
+# Evaluating the Statistical Structure of LLM-Generated Survey Responses with Denoising Autoencoders
+### Oscar Heath, Rohan Alexander
 
 ## Abstract
-Blah blah blah
-
+Silicon sampling has recently emerged as a method of generating synthetic survey responses using persona-prompted Large Language Models. Despite showing initial promise, much uncertainty remains as to the accuracy of this synthetic data, harming its potential to fully replace human survey data. In this paper, we evaluate whether silicon sampling can be used to identify survey questions with the highest explanatory power prior to fielding them. Using both human and synthetic Canadian Election Survey data, we train denoising autoencoders fill in missing survey questions given only k filled-in questions, and compare the optimal k questions with the highest explanatory power between datasets. We find that synthetic data is unrealistically consistent compared to human data, but that it still shares similarity with human responses as to most explanatory questions.
