@@ -1,12 +1,12 @@
 ---
-title: "Can Silicon Sampling Guide *in silico* Survey Design?"
+title: "Evaluating the Statistical Structure of LLM-Generated Survey Responses with Denoising Autoencoders"
 author: 
   - Oscar Heath
   - Rohan Alexander
 thanks: "Code and data are available at: [https://github.com/baleinegris/silicon-sampling-imputation](https://github.com/baleinegris/silicon-sampling-imputation)."
 date: today
 date-format: long
-abstract: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+abstract: "Silicon sampling has recently emerged as a method of generating synthetic survey responses using persona-prompted Large Language Models. Despite showing initial promise, much uncertainty remains as to the accuracy of this synthetic data, harming its potential to fully replace human survey data. In this paper, we evaluate whether silicon sampling can be used to identify survey questions with the highest explanatory power prior to fielding them. Using both human and synthetic Canadian Election Survey data, we train denoising autoencoders fill in missing survey questions given only k filled-in questions, and compare the optimal k questions with the highest explanatory power between datasets. We find that synthetic data is unrealistically consistent compared to human data, but that it still shares similarity with human responses as to most explanatory questions."
 format: pdf
 number-sections: true
 bibliography: references.bib
@@ -17,9 +17,7 @@ Silicon Sampling, the use of Large Language Models (LLMs) to generate fully synt
 
 However, silicon sampling is not without its limitations. Many researchers have raised concerns as to the accuracy and robustness of synthetic survey responses. One well-known issue is that LLMs consistently generate data with lower variance than real survey data [@heathCorrectingModeCollapse2026; @bisbeeSyntheticReplacementsHuman2024; @kaiserSimulatingHumanOpinions2025]. This harms any downstream analysis, and can lead to overconfident conclusions. @chapalaMitigatingSocialDesirability2025 also notes that LLMs exhibit social desirability bias, with responses diverging from their human counterparts towards socially acceptable answers. A recent report by the Pew Research Center titled *Can AI Stand In for Human Survey-Takers? Not Really* found that LLM-generated synthetic responses differed by an average of 12% from human counterparts, and concludes with: "AI polling is not a replacement for rigorously surveying real humans" [@chapekisCanAIStand2026]. 
 
-Even as work in improving the accuracy of silicon sampling increases, it does not seem likely that synthetic data will be able to fully replace human survey data in the near future: for results to have credibility, they will still need to be backed by real survey data. However, this does not mean that silicon sampling is without value. In this paper, we explore the use of silicon sampling as a method to guide survey design, rather than as a full replacement for human data. We specifically evaluate whether synthetic survey data can be used to determine the relative informativeness of survey questions, and whether this information can be used to improve survey design.
-
-# Background {#sec-background}
+Even as work in improving the accuracy of silicon sampling increases, it does not seem likely that synthetic data will be able to fully replace human survey data in the near future: for results to have credibility, they will still need to be backed by real survey data. However, this does not mean that silicon sampling is without value. In this paper, we explore the use of silicon sampling as a method to guide survey design, rather than as a full replacement for human data. We specifically evaluate whether synthetic survey data can be used to determine the relative informativeness of survey questions, and whether this information can be used to improve survey design. Instead of evaluating whether synthetic data produced by silicon sampling is accurate, we evaluate a weaker condition: does synthetic data have similar statistical structure and consistency as human data?
 
 # Methods {#sec-methods}
 
@@ -27,7 +25,7 @@ We start by generating synthetic responses to the 2025 Canadian Election Survey 
 
 ![DAE overview](figures/DAE.png){#fig-dae width=75% fig-align="center"}
 
-Once trained, the DAEs allow us to answer the question: "how well can I predict every other question else given only these $k$ questions?" for any subset $k$. Using `DAE-synth`, we greedily compute the best subset of $k$ questions, for all values $k$. Finally, we benchmark the imputation ability of `DAE-human` using the $k$ questions selected by `DAE-synth`, and compare this against a random baseline, as well as the optimal selection made by `DAE-human`.
+Once trained, the DAEs allow us to answer the question: "how well can I predict every other question else given only these $k$ questions?" for any subset $k$. Using `DAE-synth`, we greedily compute the best subset of $k$ questions, for all values $k$. Then, we benchmark the imputation ability of `DAE-human` using the $k$ questions selected by `DAE-synth`, and compare this against a random baseline, as well as the optimal selection made by `DAE-human`. This allows us to evaluate whether the set of $k$ questions predicted by `DAE-synth` hold explanatory power in human responses.
 
 All analysis was done using Python 3.13 [@Python].
 
@@ -50,7 +48,7 @@ Personas were created using the following prompt, with demographic variables tak
 
 The raw 2025 CES dataset contains 20,180 responses. We first filtered this to only use respondents who completed both the campaign period survey (CPS) as well as the post-election survey (PES), leaving 14,075 responses.
 
-We extracted a total of 320 candiate questions from the CES codebook, discounting french/english duplicates. We then filtered out demographic questions (already used in prompt generation), questions with piped text depending on previous questions, questions with over 10 answer choices, and questions with a response rate of under 0.95. This filtering step left us with 86 usable questions to train on.
+We extracted a total of 320 candidate questions from the CES codebook, discounting french/english duplicates. We then filtered out demographic questions (already used in prompt generation), questions with piped text depending on previous questions, questions with over 10 answer choices, and questions with a response rate of under 0.95. This filtering step left us with 86 usable questions to train on.
 
 ![Question Filtering](./figures/question_filtering.png)
 
@@ -58,6 +56,17 @@ We extracted a total of 320 candiate questions from the CES codebook, discountin
 
 # Results {#sec-results}
 
+## Synthetic data is overly consistent
+
+Comparing performance of `DAE-synth` and `DAE-human`, we find that the LLM-produced data is more internally consistent than human data, meaning that the LLMs are not capturing the full diversity of human responses. For starters, `DAE-synth` was able to remove 45% of the uncertainty in remaining questions given only the persona, compared to only 8% in `DAE-human` (@fig-consistency A). As the amount of visible answers increases, the models performances increase similarly. Studying the association between questions, we find that the Cramer's V association between questions is higher in synthetic data in 95% of pairs, with a median association of 0.412, in contrast to 0.136 in human data (@fig-consistency B).
+
+![Comparing the internal consistency of human and synthetic responses. (A) Predictability of remaining answers as share of visible answers increases, compared between synthetic and human data. Shaded regions indicate IQR across 5 random masks. (B) Cramer's V between pairs of questions, compared between synthetic and human data.](figures/consistency.png){#fig-consistency width=100% fig-align="center"}
+
+## Selected k questions perform better than random
+
+@fig-loss compares the imputation performance of `DAE-human` using $k$ visible questions greedily selected using `DAE-synth` against the optimal $k$ selected by `DAE-human`. We find that roughly for $k \geq 20$, the `DAE-synth` selected questions perform significantly better than random, though still lag behind the optimal set. 
+
+![Comparative loss improvements of top-K questions selected by DAE-synth and DAE-human, evaluated against a random baseline. Lower numbers indicate that the selected K questions are better predictors of remaining questions than random.](figures/loss_improvement.png){#fig-loss width=75% fig-align="center"}
 
 
 # Discussion {#sec-discussion}
