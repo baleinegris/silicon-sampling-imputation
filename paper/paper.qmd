@@ -23,11 +23,42 @@ Even as work in improving the accuracy of silicon sampling increases, it does no
 
 # Methods {#sec-methods}
 
+We start by generating synthetic responses to the 2025 Canadian Election Survey (CES) [@stephenson2025CanadianElection2026]. We then train two denoising autoencoders (DAEs) [@vincentExtractingComposingRobust2008]: `DAE-human` is trained on human CES responses, and `DAE-synth`  on synthetic responses. These models learn to impute missing questions given corrupted input data (see @fig-dae). Formally, at each training step, the input vector $x$ randomly has elements corrupted to produce $\tilde{x}$, and the model learns to produce $z$, an attempt to reconstruct $x$.
+
+![DAE overview](figures/DAE.png){#fig-dae width=75% fig-align="center"}
+
+Once trained, the DAEs allow us to answer the question: "how well can I predict every other question else given only these $k$ questions?" for any subset $k$. Using `DAE-synth`, we greedily compute the best subset of $k$ questions, for all values $k$. Finally, we benchmark the imputation ability of `DAE-human` using the $k$ questions selected by `DAE-synth`, and compare this against a random baseline, as well as the optimal selection made by `DAE-human`.
+
+All analysis was done using Python 3.13 [@Python].
+
 ## Data
 
+Human data is first collected from the 2025 wave of the Canadian Election Survey. 
 
+### Persona Prompts
+
+Personas were created using the following prompt, with demographic variables taken from 14,035 real 2025 CES respondents:
+
+<center>
+    "You are a [AGE]-year-old [GENDER] from [PROVINCE], with an education level of [EDUCATION],
+    and a total household income of [INCOME]. Your status in canada is [CITIZENSHIP] and have a political 
+    interest level of [INTEREST] from 0-10. On a political scale where 0 represents the left and 10 represents 
+    the right, you would put yourself at [LEFT-RIGHT SCALE]."
+</center>
+
+### Question Filtering
+
+The raw 2025 CES dataset contains 20,180 responses. We first filtered this to only use respondents who completed both the campaign period survey (CPS) as well as the post-election survey (PES), leaving 14,075 responses.
+
+We extracted a total of 320 candiate questions from the CES codebook, discounting french/english duplicates. We then filtered out demographic questions (already used in prompt generation), questions with piped text depending on previous questions, questions with over 10 answer choices, and questions with a response rate of under 0.95. This filtering step left us with 86 usable questions to train on.
+
+![Question Filtering](./figures/question_filtering.png)
+
+## Models
 
 # Results {#sec-results}
+
+
 
 # Discussion {#sec-discussion}
 
