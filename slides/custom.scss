@@ -1,0 +1,22 @@
+/*-- scss:rules --*/
+
+// Footer text (default is about 18px)
+.reveal .footer {
+  font-size: 28px !important;
+}
+
+// Logo in the bottom-right corner (default max-height is about 2.2rem)
+.reveal .slide-logo {
+  max-height: 8rem !important;
+  height: 8rem !important;
+}
+
+// References slide: small enough to fit on one screen (and one PDF page)
+#refs {
+  font-size: 0.6em;
+}
+
+// Figure captions: smaller, so they end above the logo
+.reveal .slides figcaption {
+  font-size: 0.55em !important;
+}

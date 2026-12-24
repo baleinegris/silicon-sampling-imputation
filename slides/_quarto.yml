@@ -1,0 +1,5 @@
+project:
+  # After rendering, save the revealjs deck as a PDF too (needs Node; the first run
+  # downloads DeckTape). Writes slides.pdf next to slides.html.
+  post-render:
+    - npx --yes decktape reveal slides.html slides.pdf

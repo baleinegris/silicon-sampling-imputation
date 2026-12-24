@@ -1,0 +1,149 @@
+---
+title: "Evaluating the Statistical Structure of LLM-Generated Survey Responses with Denoising Autoencoders"
+author: 
+  - Oscar Heath
+  - Rohan Alexander
+format:
+    revealjs:
+        theme: [default, custom.scss]
+        smaller: true
+        scrollable: true
+        slide-level: 1
+        footer: "STA496"
+        slide-number: true
+        logo: ./images/DoSS.png
+bibliography: references.bib
+---
+
+
+# Silicon Sampling
+
+![](./images/alice_llm.png)
+
+# Silicon Sampling
+![](./images/hurdle.png)
+
+Fielding a survey is a very expensive bottleneck in scientific workflows:
+
+- It takes time
+- It takes money
+- Response rates are low
+
+--------------------
+
+## What if we just get an LLM to produce responses?
+![](./images/alice_llm.png)
+
+
+-------------------- 
+
+## Does it work?
+
+![](./images/argyle.png)
+
+[@argyleOutOneMany2023]
+
+-------------------- 
+
+## Does it work?
+
+![](./images/bisbee.png)
+
+[@bisbeeSyntheticReplacementsHuman2024]
+
+-------------------- 
+
+## Does it work?
+
+![](./images/pew.png)
+
+[@chapekisCanAIStand2026]
+
+# Are silicon samples accurate?
+
+# Are silicon samples ~~accurate?~~ useful?
+
+-------------------- 
+
+## What do I mean by useful?
+
+I believe LLM-produced data cannot stand in for human data enough to give findings credibility: human data is still needed. 
+
+So, the question is: is the statistical structure of silicon data close enough to human data that we can use it to improve survey design prior to fielding?
+
+**Are the most important questions in silicon data also the most important questions in human data?**
+
+# Data Generation
+
+![](./images/ces-logo.png)
+
+14,035 Canadian respondents who completed both pre and post-election surveys
+
+[@stephenson2025CanadianElection2026]
+
+# Data Generation
+
+![](./images/deepseek.png)
+
+From the 14,035 demographic profiles, I generated synthetic responses to 86 CES questions, predicting what respondents would have said.
+
+# Denoising Autoencoders
+
+![](./images/DAE.png)
+
+[@vincentExtractingComposingRobust2008]
+
+
+# Denoising Autoencoders
+
+![Figure 1: DAE_Synth](./images/DAE_synth.png)
+
+# Denoising Autoencoders
+
+![Figure 2: DAE_Human](./images/DAE_human.png)
+
+
+# Performance
+
+![Figure 3: Comparing the internal consistency of human and synthetic responses. (A) Predictability of remaining answers as share of visible answers increases, compared between synthetic and human data. Shaded regions indicate IQR across 5 random masks. (B) Cramer's V between pairs of questions, compared between synthetic and human data.](./images/consistency.png){height="360px"}
+
+# Comparing the most important questions
+
+For K between 1 and 86:
+
+- Use DAE_synth to get the K questions with highest combined explanatory power
+- Run DAE_human on those K questions, evaluate its imputation power
+- Also get the optimal top K questions from DAE_human
+- Compare their performances, as well as evaluating against a random baseline
+
+# Results
+
+![Figure 4: Comparative loss improvements of top-K questions selected by DAE-synth and DAE-human, evaluated against a random baseline. Lower numbers indicate that the selected K questions are better predictors of remaining questions than random.](./images/loss_improvement.png){height="360px"}
+
+# Limitation / Next Steps
+Next step for the project:
+
+- Run multiple models through this pipeline (eg. Qwen, Gemini, Claude, ChatGPT...)
+- Run this on another survey
+- Write up the manuscript, submit to arXiv and journals/conferences 
+
+# References
+
+::: {#refs}
+:::
+
+# Appendix: {visibility="uncounted"}
+
+![](./images/question_filtering.png)
+
+
+# Appendix: {visibility="uncounted"}
+
+Prompt used for silicon sampling:
+
+<center>
+    "You are a [AGE]-year-old [GENDER] from [PROVINCE], with an education level of [EDUCATION],
+    and a total household income of [INCOME]. Your status in canada is [CITIZENSHIP] and have a political 
+    interest level of [INTEREST] from 0-10. On a political scale where 0 represents the left and 10 represents 
+    the right, you would put yourself at [LEFT-RIGHT SCALE]."
+</center>

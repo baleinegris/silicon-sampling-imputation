@@ -20,9 +20,16 @@ from ces_dae import (SurveyData, Var, compare, greedy_select, group_split,
                      save_model, single_unit_gains, train_dae)
 
 DTA_PATH = "../../data/ces_2025.dta"
-RESPONSES_PATH = "../../data/responses.parquet"
+RESPONSES_PATH = "../../data/responses.parquet"  # used when no LLM is named
 QUESTIONS_PATH = "../selected_questions.txt"
-MODEL_DIR = "../../data/models"
+MODEL_DIR = "../../data/models"  # the real DAE (it doesn't depend on the LLM)
+
+
+def llm_dir(llm: str) -> str:
+    """Folder for everything from one LLM, same as silicon_sampling/sample.ipynb:
+    "deepseek/deepseek-v4.1-flash-1017" -> ../../data/deepseek/deepseek-v4.1-flash-1017.
+    Windows doesn't allow ':' in paths, so it becomes '_'."""
+    return f"../../data/{llm.replace(':', '_')}"
 
 ID = "cps25_ResponseId"
 WEIGHT = "cps25_weight_general_all"
@@ -100,8 +107,10 @@ def parse_response(text) -> dict[int, int]:
     return {int(q): int(a) for q, a in re.findall(r"^\s*(\d+)\s*\t\s*(\d+)", text, re.M)}
 
 
-def load_silicon(demographics: pd.DataFrame) -> pd.DataFrame:
-    responses = pd.read_parquet(RESPONSES_PATH, columns=[ID, "response"]).set_index(ID)
+def load_silicon(demographics: pd.DataFrame, llm: str | None = None) -> pd.DataFrame:
+    """Silicon answers from `llm`'s folder (see llm_dir), or RESPONSES_PATH if no LLM is named."""
+    path = f"{llm_dir(llm)}/responses.parquet" if llm else RESPONSES_PATH
+    responses = pd.read_parquet(path, columns=[ID, "response"]).set_index(ID)
     parsed = responses["response"].map(parse_response)
     items = pd.DataFrame(index=responses.index)
     for q, var in enumerate(QUESTIONS, 1):
